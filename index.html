@@ -4,1579 +4,348 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Emma Gueorguieva</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Caveat:wght@400;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/shared.css"/>
   <style>
-    .room {
-      position: relative;
-      width: 100%;
-      height: 100vh;
-      min-height: 540px;
-      margin: 0;
-      background: var(--wall);
-      border-top: 4px solid var(--board-frame);
-      border-bottom: 4px solid var(--board-frame);
-      box-shadow: 0 6px 0 var(--board-dark);
-      overflow: hidden;
-    }
-    .room::before {
-      content: '';
-      position: absolute;
-      inset: 0 0 65px 0;
-      background-image: radial-gradient(circle, #f0b8a0 1px, transparent 1px);
-      background-size: 22px 22px;
-      opacity: .18;
-      pointer-events: none;
-    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    /* ---- Floor ---- */
-    .room-floor {
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      height: 65px;
-      background: #c9966a;
-      background-image: repeating-linear-gradient(90deg,transparent,transparent 63px,rgba(0,0,0,.05) 63px,rgba(0,0,0,.05) 64px);
-    }
-    .room-floor::before {
-      content: '';
-      display: block;
-      height: 7px;
-      background: #a07040;
-    }
-
-    /* ---- Bookshelf (right wall, SVG) ---- */
-    .room-bookshelf {
-      position: absolute;
-      left: 0; top: 0; bottom: 0;
-      width: 150px;
-      z-index: 5;
-      display: block;
-    }
-
-    /* ---- Corkboard ---- */
-    .room-corkboard {
-      position: absolute;
-      right: 20px; top: 68px;
-      width: 380px;
-      height: calc(100% - 205px);
-      z-index: 4;
-    }
-    .cork-frame {
-      width: 100%; height: 100%;
-      background: var(--board-frame);
-      padding: 6px;
-      box-shadow: 4px 4px 0 var(--board-dark), inset 0 0 0 2px #d4a050;
-    }
-    .cork-surface {
-      width: 100%; height: 100%;
-      background: var(--board-tan);
-      background-image: radial-gradient(circle, rgba(0,0,0,.06) 1px, transparent 1px);
-      background-size: 8px 8px;
-      position: relative;
-      padding: 8px;
-      overflow: hidden;
-    }
-    .pin {
-      position: absolute;
-      width: 8px; height: 8px;
-      background: var(--pc, var(--hot-pink));
-      border-radius: 50%;
-      box-shadow: 1px 1px 0 rgba(0,0,0,.3);
-      z-index: 10;
-    }
-    /* Corkboard label (sits on top edge of board) */
-    .cork-label {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 6;
-      font-family: var(--font-pixel);
-      font-size: 13px;
-      background: #c084fc;
-      color: #fff;
-      padding: 8px 20px;
-      border: 2px solid #8040c0;
-      box-shadow: 2px 2px 0 #8040c0;
-      white-space: nowrap;
-    }
-    .sticky {
-      position: absolute;
-      padding: 9px 10px 8px;
-      font-size: 0.60rem;
-      font-family: var(--font-pixel);
-      line-height: 1.55;
-      color: #3a2a10;
-      box-shadow: 2px 2px 0 rgba(0,0,0,.18);
-    }
-    .sticky-wide { left: 8px; right: 8px; font-size: 0.65rem; padding: 12px 14px 10px; }
-    .sticky-half { width: 172px; }
-    .sticky::before {
-      content: '★';
-      display: block;
-      font-size: 6px;
-      color: rgba(0,0,0,.25);
-      margin-bottom: 2px;
-    }
-    .sticky-date {
-      display: block;
-      font-size: 0.62rem;
-      color: #7a1a3a;
-      text-shadow: 1px 1px 0 rgba(0,0,0,.15);
-      margin-bottom: 4px;
-    }
-    .sticky-wide .sticky-date { font-size: 0.68rem; }
-    /* ---- Side table with lamp & mug ---- */
-    /* ---- Side table ---- */
-    .side-table {
-      position: absolute;
-      left: 165px;
-      bottom: 22px;
-      width: 185px;
-      z-index: 6;
-    }
-    .side-table-top {
-      height: 14px;
-      background: #9d6c38;
-      box-shadow: inset 0 4px 0 #b88040, 0 3px 0 #5a3810;
-      border-radius: 3px 3px 0 0;
-    }
-    .side-table-legs {
-      height: 48px;
-      display: flex;
-      justify-content: space-between;
-      padding: 0 18px;
-    }
-    .side-table-leg {
-      width: 14px;
-      background: #7a5020;
-      box-shadow: inset -3px 0 0 rgba(0,0,0,.2);
-    }
-
-    /* ---- Lamp ---- */
-    .table-lamp {
-      position: absolute;
-      left: 165px;
-      bottom: 84px; /* table bottom(22) + table height(62) */
-      width: 160px;
-      z-index: 8;
-    }
-    .lamp-shade {
-      width: 160px; height: 62px;
-      background: linear-gradient(160deg, #d8b0ff 30%, #a060e0);
-      clip-path: polygon(22% 0%, 78% 0%, 100% 100%, 0% 100%);
-      box-shadow: 2px 2px 0 #6030a0;
-      position: relative;
-    }
-    .lamp-shade::after {
-      content: '';
-      position: absolute;
-      inset: 6px 18px 5px;
-      background: rgba(200,150,255,.35);
-      clip-path: polygon(18% 0%, 82% 0%, 100% 100%, 0% 100%);
-    }
-    .lamp-neck {
-      width: 7px; height: 86px;
-      background: #c8906a;
-      border: 1px solid #a07040;
-      margin: 0 auto;
-    }
-    .lamp-base {
-      width: 60px; height: 14px;
-      background: #c8906a;
-      border: 2px solid #a07040;
-      box-shadow: 2px 2px 0 #704820;
-      margin: 0 auto;
-      border-radius: 3px;
-    }
-    /* Light cone — only visible when lamp-on */
-    .lamp-cone {
-      position: absolute;
-      top: 62px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 340px;
-      height: 280px;
-      background: radial-gradient(ellipse at 50% 0%,
-        rgba(255,240,120,1) 0%,
-        rgba(255,210,60,.75) 20%,
-        rgba(255,180,40,.35) 45%,
-        rgba(255,160,20,.1) 62%,
-        transparent 75%);
-      clip-path: polygon(27% 0%, 73% 0%, 100% 100%, 0% 100%);
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.5s;
-      z-index: -1;
-    }
-    /* lamp-cone controlled via .lamp-on class in JS */
-
-    /* ---- Mug ---- */
-    .table-mug {
-      position: absolute;
-      left: 290px;
-      bottom: 84px;
-      z-index: 7;
-    }
-    .mug-body {
-      width: 44px; height: 46px;
-      background: #fff8f0;
-      border: 3px solid #e8b880;
-      box-shadow: 3px 3px 0 #c07040;
-      border-radius: 3px 3px 5px 5px;
-      position: relative;
-    }
-    .mug-handle {
-      position: absolute;
-      right: -13px; top: 10px;
-      width: 13px; height: 20px;
-      border: 3px solid #e8b880;
-      border-left: none;
-      border-radius: 0 8px 8px 0;
-    }
-    .mug-steam {
-      position: absolute;
-      bottom: 100%;
-      left: 50%; transform: translateX(-50%);
-      display: flex; gap: 5px;
-      padding-bottom: 2px;
-    }
-    .steam-line {
-      width: 3px;
-      background: rgba(200,180,160,.65);
-      border-radius: 2px;
-      animation: steam-rise 1.8s ease-in-out infinite;
-    }
-    .steam-line:nth-child(1) { height: 12px; animation-delay: 0s; }
-    .steam-line:nth-child(2) { height: 18px; animation-delay: .5s; }
-    .steam-line:nth-child(3) { height: 10px; animation-delay: 1s; }
-    @keyframes steam-rise {
-      0%   { opacity: 0;   transform: translateY(6px) scaleX(1); }
-      40%  { opacity: .75; }
-      100% { opacity: 0;   transform: translateY(-14px) scaleX(1.5); }
-    }
-
-    /* Night mode — dim table/mug but keep lamp cone bright */
-    .room.night-mode .side-table { filter: brightness(0.5); }
-    .room.night-mode .table-mug  { filter: brightness(0.5); }
-    .room.night-mode .table-lamp .lamp-shade,
-    .room.night-mode .table-lamp .lamp-neck,
-    .room.night-mode .table-lamp .lamp-base { filter: brightness(0.55); }
-
-    /* Lamp on/off — cone driven by .lamp-on, not night mode */
-    .table-lamp { pointer-events: none; }
-    .table-lamp .lamp-shade { pointer-events: auto; cursor: pointer; }
-    .table-lamp.lamp-on .lamp-cone { opacity: 1; }
-    .table-lamp.lamp-on .lamp-shade { box-shadow: 2px 2px 0 #6030a0, 0 0 18px rgba(255,220,60,.9); }
-
-    /* ---- Rug ---- */
-    .room-rug {
-      position: absolute;
-      left: 351px;
-      bottom: -12px;
-      width: 960px;
-      height: 46px;
-      background: #b080e0;
-      border: 4px solid #9060c0;
-      box-shadow: 2px 2px 0 #6040a0;
-      z-index: 3;
-      background-image: radial-gradient(circle, rgba(255,255,255,.15) 1px, transparent 1px);
-      background-size: 12px 12px;
-    }
-    .room-rug::before {
-      content: '';
-      position: absolute;
-      inset: 5px;
-      border: 2px solid rgba(255,255,255,.3);
-    }
-
-    /* ---- Room fairy lights ---- */
-    .room-lights {
-      position: absolute; top: 0; left: 150px; right: 0;
-      height: 46px; z-index: 10;
-      pointer-events: auto;
-      cursor: pointer;
-      transition: filter 0.3s ease;
-    }
-    .room-lights:hover {
-      animation: lights-pulse 0.7s ease-in-out infinite alternate;
-    }
-    @keyframes lights-pulse {
-      from { filter: brightness(1.4) drop-shadow(0 2px 5px rgba(255,200,80,.55)); }
-      to   { filter: brightness(2.2) drop-shadow(0 3px 10px rgba(255,180,60,.9)); }
-    }
-    /* ---- Night mode ---- */
-    .room.night-mode {
-      background: #1a1228;
-      transition: background 0.6s ease;
-    }
-    .room.night-mode::before {
-      background-image: radial-gradient(circle, #4a3060 1px, transparent 1px);
-      opacity: .25;
-    }
-    .room.night-mode .room-floor {
-      background: #5a3a18;
-      background-image: repeating-linear-gradient(90deg,transparent,transparent 63px,rgba(0,0,0,.15) 63px,rgba(0,0,0,.15) 64px);
-    }
-    .room.night-mode .room-floor::before { background: #3a2008; }
-    .room.night-mode .room-rug { opacity: 0.6; }
-    .room.night-mode .room-nav-name {
-      background: #1e0a38;
-      border-color: #c084fc;
-      color: #d8b8ff;
-      box-shadow: 3px 3px 0 #6030a0;
-    }
-    .room.night-mode .room-nav-pill.nav-home     { background:#1e0a38; border-color:#c084fc; color:#d8b8ff; box-shadow:3px 3px 0 #6030a0; }
-    .room.night-mode .room-nav-pill.nav-research { background:#0a2828; border-color:#7ecac0; color:#a0e8e0; box-shadow:3px 3px 0 #206060; }
-    .room.night-mode .room-nav-pill.nav-cv       { background:#2a1800; border-color:#ffb347; color:#ffe0a0; box-shadow:3px 3px 0 #805000; }
-    .room.night-mode .room-nav-pill.nav-plain    { background:#2a1400; border-color:#c8843a; color:#e8c090; box-shadow:3px 3px 0 #5a2800; }
-    .room.night-mode .cork-frame { background: #5a3808; }
-    .room.night-mode .cork-surface { background: #7a5020; filter: brightness(0.65); }
-    .room.night-mode .cork-label { background: #8040c0; }
-    .room.night-mode .sticky { filter: brightness(0.75); }
-    .room.night-mode .whiteboard { background: #d8d8c8; filter: brightness(0.6); }
-    .room.night-mode .room-lights svg ellipse { opacity: 0.8 !important; filter: blur(2px); }
-    .room.night-mode .room-bookshelf svg { filter: brightness(0.45); }
-    .room.night-mode .shelf-zone:hover,
-    .room.night-mode .shelf-zone.shelf-active {
-      background: rgba(255,255,150,.45);
-      box-shadow: 0 0 50px 22px rgba(255,235,60,1), inset 0 0 28px rgba(255,215,40,.85);
-    }
-    .room.night-mode .filing-cabinet { filter: brightness(0.6); }
-    .room.night-mode .diploma-frame { filter: brightness(0.55); }
-    .room.night-mode .pixel-calendar { filter: brightness(0.6); }
-
-    /* Night mode overlay glow from the lights */
-    .room.night-mode::after {
-      content: '';
-      position: absolute;
-      top: 0; left: 150px; right: 0;
-      height: 80px;
-      background: linear-gradient(to bottom,
-        rgba(255,200,100,.06) 0%,
-        transparent 100%);
-      pointer-events: none;
-      z-index: 9;
-    }
-
-    /* ---- Nav overlay ---- */
-    .room-nav-overlay {
-      position: absolute;
-      top: 50px; left: 0; right: 0;
-      z-index: 20;
-      pointer-events: none;
-      height: 70px;
-    }
-    .room-nav-name {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      font-family: var(--font-pixel);
-      font-size: 17px;
-      color: #7a1a3a;
-      background: #ffe8d8;
-      border: 3px solid #e8906a;
-      box-shadow: 3px 3px 0 #c86040;
-      padding: 10px 24px;
-      pointer-events: auto;
-      white-space: nowrap;
-    }
-    .room-nav-pills {
-      position: absolute;
-      left: 160px;
-      top: 0;
-      display: flex;
-      justify-content: flex-start;
-      align-items: stretch;
-      gap: 12px;
-      pointer-events: auto;
-    }
-    .room-nav-pill {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: 3px solid;
-      box-shadow: 3px 3px 0;
-      padding: 10px 20px;
-      text-decoration: none;
-      font-family: var(--font-pixel);
-      font-size: 13px;
-      transition: transform .1s, box-shadow .1s;
-    }
-    .room-nav-pill:hover { transform: translate(-1px,-1px); }
-    .room-nav-pill.nav-home   { background:#ead8fc; border-color:#c084fc; color:#3a1a5a; box-shadow: 3px 3px 0 #8040c0; }
-    .room-nav-pill.nav-research { background:#d0f0f0; border-color:#7ecac0; color:#1a5a58; box-shadow: 3px 3px 0 #4a9a98; }
-    .room-nav-pill.nav-about  { background:#ead8fc; border-color:#c084fc; color:#3a1a5a; box-shadow: 3px 3px 0 #8040c0; }
-    .room-nav-pill.nav-cv     { background:#ffe8cc; border-color:#ffb347; color:#6a3000; box-shadow: 3px 3px 0 #c07800; }
-    .room-nav-pill.nav-plain  { background:#a05c28; border-color:#6a3a10; color:#fff0d8; box-shadow: 3px 3px 0 #4a2008; line-height: 1.8; letter-spacing: 1px; text-align: center; }
-    .room-nav-pill svg { width:26px;height:26px; }
-
-    /* ---- Diploma frames ---- */
-    .diploma-row {
-      position: absolute;
-      top: 126px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 14px;
-      z-index: 4;
-    }
-    .diploma-frame {
-      background: #fff8f0;
-      border: 4px solid #c8906a;
-      box-shadow: 3px 3px 0 #a07040, inset 2px 2px 0 #ffe8d8;
-      padding: 8px;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-    }
-    .diploma-inner {
-      border: 2px solid #ffb347;
-      position: absolute;
-      inset: 4px;
-      pointer-events: none;
-    }
-    .diploma-title    { font-family:var(--font-pixel);font-size:7.5px;color:#7a3a1a;text-align:center; }
-    .diploma-subtitle { font-family:var(--font-pixel);font-size:4px;color:#c8906a;text-align:center;line-height:1.6; }
-    .diploma-year     { font-family:var(--font-pixel);font-size:4px;color:#a07040; }
-    .diploma-ribbon {
-      position: absolute;
-      bottom: 60px; right: -26px;
-      background: #c084fc;
-      color: #fff;
-      font-family: var(--font-pixel);
-      font-size: 5px;
-      padding: 3px 25px;
-      transform: rotate(20deg);
-      box-shadow: 0 1px 0 #8040c0;
-      white-space: nowrap;
-    }
-
-    /* ---- Pixel calendar ---- */
-    .pixel-calendar {
-      position: absolute;
-      top: 80px; right: 420px;
-      width: 200px;
-      background: #fff0e8;
-      border: 3px solid #c084fc;
-      box-shadow: 2px 2px 0 #8040c0;
-      z-index: 4;
-      overflow: hidden;
-    }
-    .cal-header {
-      background: #c084fc;
-      height: 26px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-pixel);
-      font-size: 9px;
-      color: #fff;
-    }
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      padding: 5px 4px 4px;
-      gap: 2px;
-    }
-    .cal-day { font-family:var(--font-pixel);font-size:8px;color:#c86040;text-align:center;line-height:1.7; }
-    .cal-day.today { background:#c084fc;color:#fff;border-radius:1px; }
-    .cal-day.hd    { color:#a07040; }
-
-    /* ---- Filing cabinet ---- */
-    .filing-cabinet {
-      position: absolute;
-      right: 40px;
-      bottom: 38px;
-      width: 340px;
-      z-index: 5;
-      cursor: pointer;
-      user-select: none;
-    }
-    .cabinet-body {
-      background: #6a7a8a;
-      border: 3px solid #4a5a6a;
-      box-shadow: 4px 4px 0 #2a3a4a;
-      overflow: visible;
-      position: relative;
-    }
-    .cabinet-drawer {
-      padding: 13px 10px 15px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      background: #7a8a9a;
-      border-bottom: 2px solid #4a5a6a;
-      position: relative;
-      transition: background .15s, transform .2s cubic-bezier(.2,.8,.4,1), box-shadow .2s;
-    }
-    .filing-cabinet:hover .cabinet-drawer {
-      background: #8a9aaa;
-      transform: translateY(7px);
-      box-shadow: 0 -6px 0 #5a6a7a, 0 8px 10px rgba(0,0,0,.35);
-    }
-    .cabinet-handle {
-      width: 44px; height: 9px;
-      background: #c8b860;
-      border: 2px solid #9a8840;
-      box-shadow: 1px 1px 0 #6a5820;
-    }
-    .cabinet-label {
-      font-family: var(--font-pixel);
-      font-size: 13px;
-      color: #e8f0f8;
-      text-align: center;
-      line-height: 1.6;
-    }
-    .cabinet-footer { height: 6px; background: #5a6a7a; }
-
-    /* ---- Archive modal ---- */
-    .archive-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,.55);
-      z-index: 1000;
-      align-items: center;
-      justify-content: center;
-    }
-    .archive-overlay.open { display: flex; }
-    .archive-modal {
-      background: #fff8f0;
-      border: 4px solid var(--board-frame);
-      box-shadow: 6px 6px 0 var(--board-dark);
-      width: min(620px, 90vw);
-      max-height: 75vh;
-      display: flex;
-      flex-direction: column;
-    }
-    .archive-header {
-      background: #6a7a8a;
-      border-bottom: 3px solid #4a5a6a;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-pixel);
-      font-size: 17px;
-      color: #fff;
-      flex-shrink: 0;
-    }
-    .archive-close {
-      font-family: var(--font-pixel);
-      font-size: 14px;
-      background: #cc2200;
-      border: 2px solid #991a00;
-      color: #fff;
-      cursor: pointer;
-      padding: 5px 9px;
-      box-shadow: 1px 1px 0 #661100;
-      line-height: 1;
-      transition: transform .1s;
-    }
-    .archive-close:hover { transform: translate(-1px,-1px); box-shadow: 2px 2px 0 #1a2a3a; }
-    .archive-list {
-      overflow-y: auto;
-      flex: 1;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .archive-item {
-      border: 2px solid rgba(0,0,0,.12);
-      padding: 12px 14px;
-      box-shadow: 2px 2px 0 rgba(0,0,0,.12);
-    }
-    .archive-date {
-      display: block;
-      font-family: var(--font-pixel);
-      font-size: 0.72rem;
-      color: #7a1a3a;
-      text-shadow: 1px 1px 0 rgba(0,0,0,.15);
-      margin-bottom: 6px;
-    }
-    .archive-text {
-      font-family: var(--font-pixel);
-      font-size: 0.68rem;
-      color: #3a2a10;
+    body {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 16px;
       line-height: 1.7;
-    }
-
-    /* ---- Whiteboard ---- */
-    .whiteboard {
-      position: absolute;
-      right: 560px;
-      top: 243px;
-      width: 635px;
-      height: 230px;
-      background: #f5f5f0;
-      border: 5px solid #2a2a2a;
-      box-shadow: 5px 5px 0 #111, inset 0 0 60px rgba(0,0,0,.03);
-      z-index: 4;
-      padding: 18px 22px 14px;
-      display: flex;
-      flex-direction: column;
-      font-family: 'Patrick Hand', cursive;
-      overflow: visible;
-    }
-    .wb-tray {
-      position: absolute;
-      bottom: -16px;
-      left: -6px;
-      right: -6px;
-      height: 16px;
-      background: #c8b48a;
-      border: 2px solid #a08060;
-      box-shadow: 3px 3px 0 #705030;
-    }
-    .wb-marker {
-      position: absolute;
-      bottom: 3px;
-      left: 14px;
-      display: flex;
-      align-items: center;
-      height: 10px;
-    }
-    .wb-marker-tip {
-      width: 0; height: 0;
-      border-top: 5px solid transparent;
-      border-bottom: 5px solid transparent;
-      border-right: 9px solid #aaa;
-    }
-    .wb-marker-body {
-      width: 62px; height: 10px;
-      background: #1a3a9a;
-      border-top: 1px solid #0a2a7a;
-      border-bottom: 1px solid #0a2a7a;
-      box-shadow: inset 0 2px 0 rgba(255,255,255,.15);
-    }
-    .wb-marker-cap {
-      width: 16px; height: 10px;
-      background: #0a2060;
-      border: 1px solid #050f40;
-      border-left: none;
-      box-shadow: 2px 1px 0 #000;
-    }
-    .wb-eraser {
-      position: absolute;
-      bottom: 2px; right: 14px;
-      width: 28px; height: 12px;
-      background: #333;
-      border: 1px solid #111;
-      box-shadow: 1px 1px 0 #000;
-      border-radius: 1px;
-    }
-    .wb-label {
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: #1a1a6a;
-      margin-bottom: 6px;
-      border-bottom: 2px solid #1a1a6a;
-      padding-bottom: 3px;
-      display: inline-block;
-    }
-    .wb-chain {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      padding-left: 10px;
-      gap: 2px;
-    }
-    .wb-node {
-      font-size: 1.7rem;
-      font-weight: 700;
-      padding: 1px 10px;
-      border-radius: 3px;
-      line-height: 1.3;
-    }
-    .wb-node.c-blue   { color: #1a4aaa; background: rgba(100,160,255,.15); }
-    .wb-node.c-pink   { color: #aa1a5a; background: rgba(255,100,160,.15); }
-    .wb-node.c-green  { color: #1a6a30; background: rgba(80,200,120,.15); }
-    .wb-node.c-purple { color: #5a1aaa; background: rgba(160,100,255,.15); }
-    .wb-arr {
-      font-size: 1.6rem;
-      color: #888;
-      padding-left: 18px;
-      line-height: 1.1;
-    }
-    .wb-question {
-      font-size: 1.4rem;
-      font-weight: 600;
       color: #222;
-      line-height: 1.4;
-      border-left: 4px solid #e060a0;
-      padding-left: 12px;
-      margin-top: 2px;
-      margin-bottom: 8px;
-    }
-    .wb-sublabel {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: #1a6a30;
-      margin-bottom: 4px;
-      border-bottom: 2px solid #1a6a30;
-      padding-bottom: 2px;
-      display: inline-block;
-    }
-    .wb-bullet {
-      font-size: 1.3rem;
-      color: #333;
-      line-height: 1.5;
-    }
-    .wb-bio {
-      font-family: 'Patrick Hand', cursive;
-      font-size: 1.45rem;
-      color: #1a1a3a;
-      line-height: 1.55;
-    }
-    .wb-bio-gap { height: 14px; }
-
-    /* ---- Notice boards ---- */
-    .notice-board {
-      position: absolute;
-      border: 5px solid #c8906a;
-      box-shadow: 4px 4px 0 #a07040;
-      z-index: 4;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .notice-board::after {
-      content: '';
-      position: absolute;
-      inset: 3px;
-      border: 2px solid rgba(255,255,255,.28);
-      pointer-events: none;
-      z-index: 10;
-    }
-    .notice-board-header {
-      padding: 8px 12px 7px;
-      font-family: var(--font-pixel);
-      font-size: 0.72rem;
-      font-weight: normal;
-      text-align: center;
-      flex-shrink: 0;
-    }
-    .notice-board-body {
-      flex: 1;
-      padding: 8px 12px 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-evenly;
-    }
-    .board-affiliations {
-      right: 1030px; top: 520px;
-      width: 260px; height: 265px;
-      background: #fef5c8;
-    }
-    .board-affiliations .notice-board-header { background: rgba(220,160,20,.2); border-bottom: 2px solid #c8940a; color: #5a3c00; }
-    .board-affiliations .board-social-link { color: #3a2800; border-bottom-color: rgba(200,148,10,.2); }
-    .board-affiliations .board-social-link:hover { color: #8a5a00; background: rgba(220,160,20,.12); }
-    .board-affiliations .board-social-icon { color: #c8940a; }
-    .board-about {
-      right: 745px; top: 520px;
-      width: 260px; height: 265px;
-      background: #ead8fc;
-    }
-    .board-about .notice-board-header { background: rgba(192,130,255,.2); border-bottom: 2px solid #c084fc; color: #5a10a0; }
-    .board-research {
-      right: 460px; top: 520px;
-      width: 260px; height: 265px;
-      background: #d0f0f0;
-    }
-    .board-research .notice-board-header { background: rgba(80,180,170,.2); border-bottom: 2px solid #7ecac0; color: #1a6060; }
-    .board-pin {
-      position: absolute;
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      box-shadow: 1px 1px 0 rgba(0,0,0,.3);
-      z-index: 2;
-    }
-    .board-social-link {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-family: var(--font-pixel);
-      font-size: 0.62rem;
-      color: #3a1a5a;
-      text-decoration: none;
-      padding: 6px 4px;
-      border-bottom: 1px solid rgba(192,130,255,.2);
-      transition: color .15s, background .15s;
-      line-height: 1.6;
-    }
-    .board-social-link:last-child { border-bottom: none; }
-    .board-social-link:hover { color: #9030e0; background: rgba(192,130,255,.12); }
-    .board-social-icon {
-      font-family: var(--font-pixel);
-      font-size: 9px;
-      color: #c084fc;
-      width: 18px;
-      text-align: center;
-      flex-shrink: 0;
-    }
-    .board-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-pixel);
-      font-size: 0.62rem;
-      color: #1a3a3a;
-      line-height: 1.6;
-      padding: 5px 0;
-      border-bottom: 1px solid rgba(80,180,170,.3);
-    }
-    .board-item:last-child { border-bottom: none; }
-    .board-item-check {
-      font-family: var(--font-pixel);
-      font-size: 0.62rem;
-      color: #1a6060;
-      flex-shrink: 0;
-    }
-    .room.night-mode .notice-board { filter: brightness(0.6); }
-
-    /* ---- Shelf zones (interactive book rows) ---- */
-    .shelf-zone {
-      position: absolute;
-      left: 0; right: 0;
-      cursor: pointer;
-      z-index: 6;
-      transition: box-shadow .2s, background .2s;
-    }
-    .shelf-zone:hover, .shelf-zone.shelf-active {
-      background: rgba(255,255,200,.18);
-      box-shadow: 0 0 18px 6px rgba(255,240,120,.55), inset 0 0 12px rgba(255,220,80,.3);
+      background: #fafafa;
     }
 
-    /* ---- Wall signs (pinned next to shelves) ---- */
-    .shelf-sign {
-      position: absolute;
-      left: 155px;
-      z-index: 9;
-      transform: translateY(-50%);
-      cursor: pointer;
-      user-select: none;
-      transition: filter .15s;
+    a { color: #7a1a3a; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ---- Layout ---- */
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
     }
-    .shelf-sign:hover, .shelf-sign.shelf-active { filter: brightness(1.2); }
-    .shelf-sign.shelf-active .sign-card { box-shadow: 3px 3px 0 #c86040, 0 0 10px rgba(255,180,80,.65); }
-    .sign-pin {
-      position: absolute;
-      top: -6px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 12px; height: 12px;
-      border-radius: 50%;
-      box-shadow: 1px 1px 0 rgba(0,0,0,.4), inset -2px -2px 0 rgba(0,0,0,.2);
-      z-index: 2;
+
+    /* ---- Bio section ---- */
+    .bio {
+      display: flex;
+      gap: 36px;
+      align-items: flex-start;
+      margin-bottom: 52px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid #ddd;
     }
-    .sign-row {
+    .bio-photo {
+      width: 160px;
+      height: 160px;
+      flex-shrink: 0;
+      background: #e8d8f0;
+      border: 1px solid #ccc;
       display: flex;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
+      color: #999;
+      font-size: 13px;
+      font-family: Georgia, serif;
     }
-    .sign-arrow {
-      font-family: var(--font-pixel);
+    .bio-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .bio-text h1 {
       font-size: 28px;
-      color: #e8906a;
-      line-height: 1;
-      text-shadow: 1px 0 0 #e8906a, -1px 0 0 #e8906a;
+      font-weight: normal;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
     }
-    .sign-card {
-      position: relative;
-      font-family: var(--font-pixel);
-      font-size: 10px;
-      line-height: 1.9;
-      text-align: center;
-      white-space: nowrap;
-      padding: 9px 20px;
-      border: 3px solid #e8906a;
-      background: #ffe8d8;
+    .bio-text .bio-position {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 16px;
+    }
+    .bio-text p {
+      font-size: 15px;
+      color: #333;
+      margin-bottom: 10px;
+    }
+    .bio-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .bio-links a {
+      font-size: 13px;
       color: #7a1a3a;
-      box-shadow: 3px 3px 0 #c86040;
+      border-bottom: 1px solid #e8b8c8;
     }
-    .room.night-mode .shelf-sign { filter: brightness(0.6); }
-    .room.night-mode .shelf-sign:hover { filter: brightness(0.8); }
+    .bio-links a:hover { border-color: #7a1a3a; text-decoration: none; }
 
-    /* ---- Mug interaction ---- */
-    .table-mug { cursor: pointer; }
-    .table-mug:hover .mug-body {
-      background: #8b5e3c;
-      border-color: #5a3010;
-      box-shadow: 3px 3px 0 #3a1a00, 0 0 14px rgba(140,80,30,.6);
-      transition: background .2s, border-color .2s, box-shadow .2s;
+    /* ---- Sections ---- */
+    section { margin-bottom: 48px; }
+    section h2 {
+      font-size: 18px;
+      font-weight: normal;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-bottom: 2px solid #222;
+      padding-bottom: 6px;
+      margin-bottom: 20px;
+      color: #222;
     }
-    .mug-bubble {
-      position: absolute;
-      left: 360px;
-      bottom: 80px;
-      width: 188px;
-      background: #fff8f0;
-      border: 3px solid #e8b880;
-      border-radius: 10px;
-      box-shadow: 3px 3px 0 #c07040;
-      padding: 11px 13px;
-      font-family: var(--font-pixel);
-      font-size: 6.5px;
-      line-height: 1.9;
-      color: #3a2a10;
-      z-index: 20;
-      display: none;
-    }
-    .mug-bubble.open { display: block; }
-    .mug-bubble::before {
-      content: '';
-      position: absolute;
-      left: -14px; top: 50%;
-      transform: translateY(-50%);
-      border: 10px solid transparent;
-      border-right: 14px solid #e8b880;
-      border-left: none;
-    }
-    .mug-bubble::after {
-      content: '';
-      position: absolute;
-      left: -9px; top: 50%;
-      transform: translateY(-50%);
-      border: 7px solid transparent;
-      border-right: 10px solid #fff8f0;
-      border-left: none;
-    }
-    .mug-bubble-stat  { font-size: 7px; margin-bottom: 5px; }
-    .mug-bubble-label { margin-bottom: 2px; }
-    .mug-bubble-list  { padding-left: 2px; margin-bottom: 2px; }
-    .mug-bubble-hr    { height: 1px; background: rgba(0,0,0,.12); margin: 6px 0; }
-    .room.night-mode .mug-bubble { background: #2a1808; border-color: #c07040; color: #e8c090; }
-    .room.night-mode .mug-bubble::after { border-right-color: #2a1808; }
 
-    /* ---- Mobile ---- */
-    @media (max-width: 680px) {
-      .room { height: calc(100vh - 120px); min-height: 380px; }
-      .room-corkboard { width: 200px; height: 180px; right: 10px; }
-      .room-bookshelf { width: 80px; }
-      .diploma-row, .pixel-calendar, .room-nav-overlay { display: none; }
+    /* ---- Research areas ---- */
+    .research-areas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .research-tag {
+      font-size: 13px;
+      padding: 5px 12px;
+      border: 1px solid #c084fc;
+      color: #5a10a0;
+      background: #f5eaff;
+    }
+
+    /* ---- Education / Experience ---- */
+    .cv-entry {
+      margin-bottom: 18px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #eee;
+    }
+    .cv-entry:last-child { border-bottom: none; }
+    .cv-entry-title { font-size: 15px; font-weight: bold; margin-bottom: 2px; }
+    .cv-entry-sub { font-size: 14px; color: #444; }
+    .cv-entry-year { font-size: 13px; color: #777; margin-top: 2px; }
+
+    /* ---- Publications ---- */
+    .paper {
+      margin-bottom: 22px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid #eee;
+    }
+    .paper:last-child { border-bottom: none; }
+    .paper-title { font-size: 15px; font-weight: bold; margin-bottom: 4px; }
+    .paper-authors { font-size: 14px; color: #444; margin-bottom: 2px; }
+    .paper-venue { font-size: 13px; color: #666; font-style: italic; margin-bottom: 6px; }
+    .paper-links { display: flex; gap: 10px; }
+    .paper-links a { font-size: 13px; }
+
+    /* ---- News ---- */
+    .news-item {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    .news-date { color: #888; white-space: nowrap; flex-shrink: 0; min-width: 100px; }
+
+    @media (max-width: 600px) {
+      .bio { flex-direction: column; }
+      .bio-photo { width: 120px; height: 120px; }
     }
   </style>
 </head>
 <body>
+<div class="container">
 
-<div id="fairy-lights-bar" class="fairy-lights-bar"></div>
-
-<div class="room" id="room">
-
-  <div class="room-lights" id="room-lights-inner"></div>
-
-  <!-- NAV OVERLAY -->
-  <div class="room-nav-overlay">
-    <div class="room-nav-name">✦ EMMA GUEORGUIEVA ✦</div>
-    <div class="room-nav-pills">
-      <a href="index.html" class="room-nav-pill nav-home active">
-        <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="1" y="6" width="12" height="8" fill="currentColor"/>
-          <polygon points="7,1 0,7 14,7" fill="currentColor"/>
-          <rect x="5" y="9" width="4" height="5" fill="#ead8fc"/>
-        </svg>
-        ABOUT
-      </a>
-      <a href="research.html" class="room-nav-pill nav-research">
-        <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="2" y="1" width="8" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>
-          <path d="M10 1 L12 3 L10 3 Z" fill="currentColor"/>
-          <rect x="4" y="4" width="5" height="1.5" fill="currentColor"/>
-          <rect x="4" y="6.5" width="5" height="1.5" fill="currentColor"/>
-          <rect x="4" y="9" width="3" height="1.5" fill="currentColor"/>
-        </svg>
-        RESEARCH
-      </a>
-      <a href="cv.html" class="room-nav-pill nav-cv">
-        <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="1" y="1" width="12" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>
-          <rect x="3" y="4" width="8" height="1.5" fill="currentColor"/>
-          <rect x="3" y="6.5" width="8" height="1.5" fill="currentColor"/>
-          <rect x="3" y="9" width="5" height="1.5" fill="currentColor"/>
-        </svg>
-        CV
-      </a>
-      <a href="plain.html" class="room-nav-pill nav-plain">PLAIN<br>VIEW</a>
+  <!-- BIO -->
+  <div class="bio">
+    <div class="bio-photo">
+      <img src="assets/photos/eg-headshot.jpg" alt="Headshot--Emma Gueorguieva">
     </div>
-  </div>
-
-  <!-- DIPLOMA FRAMES -->
-  <div class="diploma-row">
-    <div class="diploma-frame" style="width:110px;height:80px;transform:rotate(-2deg);">
-      <div class="diploma-inner"></div>
-      <div class="diploma-title">B.A.</div>
-      <div class="diploma-subtitle">Psychology Honors</div>
-      <div class="diploma-subtitle">University of Texas at Austin</div>
-      <div class="diploma-year">2023</div>
-    </div>
-    <div class="diploma-frame" style="width:118px;height:86px;">
-      <div class="diploma-inner"></div>
-      <div class="diploma-title">M.A.</div>
-      <div class="diploma-subtitle">Psychology</div>
-      <div class="diploma-subtitle">University of Texas at Austin</div>
-      <div class="diploma-year">2025</div>
-    </div>
-    <div class="diploma-frame" style="width:114px;height:82px;transform:rotate(1.5deg);">
-      <div class="diploma-inner"></div>
-      <div class="diploma-title">Ph.D.</div>
-      <div class="diploma-subtitle">Social & Personality Psychology</div>
-      <div class="diploma-subtitle">University of Texas at Austin</div>
-      <div class="diploma-year"> IN PROGRESS </div>
-      <div class="diploma-ribbon">IN PROGRESS</div>
-    </div>
-  </div>
-
-  <!-- WHITEBOARD -->
-  <div class="whiteboard">
-    <div class="wb-bio">
-      <a href="https://liberalarts.utexas.edu/psychology/faculty/esg742" target="_blank" rel="noopener" style="color:#1a1a3a;font-weight:700;text-decoration:underline;text-underline-offset:3px;">4th-Year Ph.D. student in Social &amp; Personality Psychology @ The University of Texas at Austin</a>.
-    </div>
-    <div class="wb-bio-gap"></div>
-    <div class="wb-bio">
-      I study <span style="color:#8040c0;font-weight:700;">how language reflects psychological processes</span> &amp; behavior,
-      and how we can ethically develop <span style="color:#8040c0;font-weight:700;">emotionally intelligent AI systems</span>.
-    </div>
-    <div class="wb-tray">
-      <div class="wb-marker" style="left:14px;">
-        <div class="wb-marker-tip"></div>
-        <div class="wb-marker-body" style="background:#1a3a9a;border-color:#0a2a7a;"></div>
-        <div class="wb-marker-cap" style="background:#0a2060;border-color:#050f40;"></div>
-      </div>
-      <div class="wb-marker" style="left:96px;">
-        <div class="wb-marker-tip" style="border-right-color:#ccc;"></div>
-        <div class="wb-marker-body" style="background:#d04080;border-color:#a02060;"></div>
-        <div class="wb-marker-cap" style="background:#901050;border-color:#700030;"></div>
-      </div>
-      <div class="wb-marker" style="left:178px;">
-        <div class="wb-marker-tip" style="border-right-color:#ccc;"></div>
-        <div class="wb-marker-body" style="background:#208040;border-color:#106030;"></div>
-        <div class="wb-marker-cap" style="background:#106030;border-color:#085020;"></div>
-      </div>
-      <div class="wb-eraser"></div>
-    </div>
-  </div>
-
-  <!-- AFFILIATIONS notice board -->
-  <div class="notice-board board-affiliations">
-    <div class="board-pin" style="top:6px;left:6px;background:#c8940a;"></div>
-    <div class="board-pin" style="top:6px;right:6px;background:#c8940a;"></div>
-    <div class="notice-board-header">AFFILIATIONS</div>
-    <div class="notice-board-body">
-      <a href="https://cascoglab.psy.utexas.edu/index.html" class="board-social-link" target="_blank" rel="noopener">
-        <span class="board-social-icon">✦</span> CASCog Lab
-      </a>
-      <a href="https://www.nlp.utexas.edu/" class="board-social-link" target="_blank" rel="noopener">
-        <span class="board-social-icon">✦</span> UT NLP Group
-      </a>
-      <a href="https://moralconsortium.psu.edu/members/emma-gueorguieva/" class="board-social-link" target="_blank" rel="noopener">
-        <span class="board-social-icon">✦</span> Consortium on Moral Decision-Making
-      </a>
-    </div>
-  </div>
-
-  <!-- ABOUT ME notice board -->
-  <div class="notice-board board-about">
-    <div class="board-pin" style="top:6px;left:6px;background:#c084fc;"></div>
-    <div class="board-pin" style="top:6px;right:6px;background:#c084fc;"></div>
-    <div class="notice-board-header">CONTACT ME</div>
-    <div class="notice-board-body">
-      <a href="mailto:emmagueorguieva@utexas.edu" class="board-social-link">
-        <span class="board-social-icon">★</span> Email
-      </a>
-      <a href="https://www.linkedin.com/in/emmagueorguieva/" class="board-social-link" target="_blank" rel="noopener">
-        <span class="board-social-icon">★</span> LinkedIn
-      </a>
-      <a href="https://scholar.google.com/citations?user=0a9mGGUAAAAJ&hl=en" class="board-social-link" target="_blank" rel="noopener">
-        <span class="board-social-icon">★</span> Google Scholar
-      </a>
-      <a href="https://orcid.org/0009-0003-7621-622X" class="board-social-link" target="_blank" rel="noopener">
-        <span class="board-social-icon">★</span> ORCID
-      </a>
-      <a href="https://github.com/egueorguieva" class="board-social-link" target="_blank" rel="noopener">
-        <span class="board-social-icon">★</span> GitHub
-      </a>
-    </div>
-  </div>
-
-  <!-- RESEARCH INTERESTS notice board -->
-  <div class="notice-board board-research">
-    <div class="board-pin" style="top:6px;left:6px;background:#7ecac0;"></div>
-    <div class="board-pin" style="top:6px;right:6px;background:#7ecac0;"></div>
-    <div class="notice-board-header">RESEARCH INTERESTS </div>
-    <div class="notice-board-body">
-      <div class="board-item"><span class="board-item-check">✓</span><span>Natural Language Processing</span></div>
-      <div class="board-item"><span class="board-item-check">✓</span><span>Human-AI Interaction</span></div>
-      <div class="board-item"><span class="board-item-check">✓</span><span>Emotionally Intelligent AI</span></div>
-      <div class="board-item"><span class="board-item-check">✓</span><span>Empathic Communication</span></div>
-      <div class="board-item"><span class="board-item-check">✓</span><span>Ethics &amp; Responsible AI</span></div>
-    </div>
-  </div>
-
-  <!-- CALENDAR (populated by JS) -->
-  <div class="pixel-calendar">
-    <div class="cal-header" id="cal-header"></div>
-    <div class="cal-grid" id="cal-grid"></div>
-  </div>
-
-  <!-- BOOKSHELF (SVG) with interactive shelf zones -->
-  <div class="room-bookshelf" id="bookshelf">
-    <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 866" preserveAspectRatio="none" style="display:block;image-rendering:pixelated;">
-      <!-- Frame -->
-      <rect x="0"  y="0" width="100" height="866" fill="#8a5a32"/>
-      <rect x="6"  y="0" width="88"  height="866" fill="#d4a06a"/>
-      <rect x="6"  y="0" width="4"   height="866" fill="#b87a52"/>
-      <!-- Shelves -->
-      <rect x="0" y="8"   width="100" height="6" fill="#8a5a32"/>
-      <rect x="0" y="150" width="100" height="6" fill="#8a5a32"/>
-      <rect x="0" y="292" width="100" height="6" fill="#8a5a32"/>
-      <rect x="0" y="434" width="100" height="6" fill="#8a5a32"/>
-      <rect x="0" y="576" width="100" height="6" fill="#8a5a32"/>
-      <rect x="0" y="718" width="100" height="6" fill="#8a5a32"/>
-      <rect x="0" y="860" width="100" height="6" fill="#8a5a32"/>
-      <!-- ROW 1 (bottom at y=144) -->
-      <rect x="10" y="36"  width="10" height="108" fill="#e8503a"/><rect x="10" y="36"  width="10" height="9" fill="rgba(0,0,0,0.2)"/><rect x="10" y="36"  width="2" height="108" fill="rgba(255,255,255,0.25)"/>
-      <rect x="21" y="26"  width="13" height="118" fill="#3a7a4a"/><rect x="21" y="26"  width="13" height="9" fill="rgba(0,0,0,0.2)"/><rect x="21" y="26"  width="2" height="118" fill="rgba(255,255,255,0.25)"/>
-      <rect x="35" y="46"  width="9"  height="98"  fill="#e8d040"/><rect x="35" y="46"  width="9"  height="9" fill="rgba(0,0,0,0.2)"/><rect x="35" y="46"  width="2" height="98"  fill="rgba(255,255,255,0.25)"/>
-      <rect x="45" y="29"  width="12" height="115" fill="#6040a0"/><rect x="45" y="29"  width="12" height="9" fill="rgba(0,0,0,0.2)"/><rect x="45" y="29"  width="2" height="115" fill="rgba(255,255,255,0.25)"/>
-      <rect x="58" y="39"  width="10" height="105" fill="#e87060"/><rect x="58" y="39"  width="10" height="9" fill="rgba(0,0,0,0.2)"/><rect x="58" y="39"  width="2" height="105" fill="rgba(255,255,255,0.25)"/>
-      <rect x="69" y="28"  width="11" height="116" fill="#40a060"/><rect x="69" y="28"  width="11" height="9" fill="rgba(0,0,0,0.2)"/><rect x="69" y="28"  width="2" height="116" fill="rgba(255,255,255,0.25)"/>
-      <!-- ROW 2 (bottom at y=286) -->
-      <rect x="10" y="176" width="12" height="110" fill="#c07848"/><rect x="10" y="176" width="12" height="9" fill="rgba(0,0,0,0.2)"/><rect x="10" y="176" width="2" height="110" fill="rgba(255,255,255,0.25)"/>
-      <rect x="23" y="166" width="9"  height="120" fill="#5080c8"/><rect x="23" y="166" width="9"  height="9" fill="rgba(0,0,0,0.2)"/><rect x="23" y="166" width="2" height="120" fill="rgba(255,255,255,0.25)"/>
-      <rect x="33" y="186" width="14" height="100" fill="#e89840"/><rect x="33" y="186" width="14" height="9" fill="rgba(0,0,0,0.2)"/><rect x="33" y="186" width="2" height="100" fill="rgba(255,255,255,0.25)"/>
-      <rect x="48" y="168" width="11" height="118" fill="#d06060"/><rect x="48" y="168" width="11" height="9" fill="rgba(0,0,0,0.2)"/><rect x="48" y="168" width="2" height="118" fill="rgba(255,255,255,0.25)"/>
-      <rect x="60" y="178" width="10" height="108" fill="#50a868"/><rect x="60" y="178" width="10" height="9" fill="rgba(0,0,0,0.2)"/><rect x="60" y="178" width="2" height="108" fill="rgba(255,255,255,0.25)"/>
-      <rect x="71" y="171" width="10" height="115" fill="#9060b0"/><rect x="71" y="171" width="10" height="9" fill="rgba(0,0,0,0.2)"/><rect x="71" y="171" width="2" height="115" fill="rgba(255,255,255,0.25)"/>
-      <!-- ROW 3 (bottom at y=428) -->
-      <rect x="10" y="320" width="11" height="108" fill="#e8d060"/><rect x="10" y="320" width="11" height="9" fill="rgba(0,0,0,0.2)"/><rect x="10" y="320" width="2" height="108" fill="rgba(255,255,255,0.25)"/>
-      <rect x="22" y="308" width="13" height="120" fill="#ef9a9a"/><rect x="22" y="308" width="13" height="9" fill="rgba(0,0,0,0.2)"/><rect x="22" y="308" width="2" height="120" fill="rgba(255,255,255,0.25)"/>
-      <rect x="36" y="330" width="9"  height="98"  fill="#ce93d8"/><rect x="36" y="330" width="9"  height="9" fill="rgba(0,0,0,0.2)"/><rect x="36" y="330" width="2" height="98"  fill="rgba(255,255,255,0.25)"/>
-      <rect x="46" y="313" width="12" height="115" fill="#ff9eb5"/><rect x="46" y="313" width="12" height="9" fill="rgba(0,0,0,0.2)"/><rect x="46" y="313" width="2" height="115" fill="rgba(255,255,255,0.25)"/>
-      <rect x="59" y="323" width="10" height="105" fill="#80deea"/><rect x="59" y="323" width="10" height="9" fill="rgba(0,0,0,0.2)"/><rect x="59" y="323" width="2" height="105" fill="rgba(255,255,255,0.25)"/>
-      <rect x="70" y="312" width="11" height="116" fill="#ffb347"/><rect x="70" y="312" width="11" height="9" fill="rgba(0,0,0,0.2)"/><rect x="70" y="312" width="2" height="116" fill="rgba(255,255,255,0.25)"/>
-      <!-- ROW 4 (bottom at y=570) -->
-      <rect x="10" y="462" width="10" height="108" fill="#a5d6a7"/><rect x="10" y="462" width="10" height="9" fill="rgba(0,0,0,0.2)"/><rect x="10" y="462" width="2" height="108" fill="rgba(255,255,255,0.25)"/>
-      <rect x="21" y="450" width="14" height="120" fill="#c084fc"/><rect x="21" y="450" width="14" height="9" fill="rgba(0,0,0,0.2)"/><rect x="21" y="450" width="2" height="120" fill="rgba(255,255,255,0.25)"/>
-      <rect x="36" y="470" width="9"  height="100" fill="#e8503a"/><rect x="36" y="470" width="9"  height="9" fill="rgba(0,0,0,0.2)"/><rect x="36" y="470" width="2" height="100" fill="rgba(255,255,255,0.25)"/>
-      <rect x="46" y="455" width="12" height="115" fill="#3a7a4a"/><rect x="46" y="455" width="12" height="9" fill="rgba(0,0,0,0.2)"/><rect x="46" y="455" width="2" height="115" fill="rgba(255,255,255,0.25)"/>
-      <rect x="59" y="462" width="11" height="108" fill="#e8d040"/><rect x="59" y="462" width="11" height="9" fill="rgba(0,0,0,0.2)"/><rect x="59" y="462" width="2" height="108" fill="rgba(255,255,255,0.25)"/>
-      <rect x="71" y="454" width="10" height="116" fill="#6040a0"/><rect x="71" y="454" width="10" height="9" fill="rgba(0,0,0,0.2)"/><rect x="71" y="454" width="2" height="116" fill="rgba(255,255,255,0.25)"/>
-      <!-- ROW 5 (bottom at y=712) -->
-      <rect x="10" y="610" width="10" height="102" fill="#e87060"/><rect x="10" y="610" width="10" height="9" fill="rgba(0,0,0,0.2)"/><rect x="10" y="610" width="2" height="102" fill="rgba(255,255,255,0.25)"/>
-      <rect x="21" y="598" width="13" height="114" fill="#50a868"/><rect x="21" y="598" width="13" height="9" fill="rgba(0,0,0,0.2)"/><rect x="21" y="598" width="2" height="114" fill="rgba(255,255,255,0.25)"/>
-      <rect x="35" y="614" width="9"  height="98"  fill="#9060b0"/><rect x="35" y="614" width="9"  height="9" fill="rgba(0,0,0,0.2)"/><rect x="35" y="614" width="2" height="98"  fill="rgba(255,255,255,0.25)"/>
-      <rect x="45" y="602" width="12" height="110" fill="#e8d060"/><rect x="45" y="602" width="12" height="9" fill="rgba(0,0,0,0.2)"/><rect x="45" y="602" width="2" height="110" fill="rgba(255,255,255,0.25)"/>
-      <rect x="58" y="608" width="10" height="104" fill="#5080c8"/><rect x="58" y="608" width="10" height="9" fill="rgba(0,0,0,0.2)"/><rect x="58" y="608" width="2" height="104" fill="rgba(255,255,255,0.25)"/>
-      <rect x="69" y="600" width="11" height="112" fill="#ef9a9a"/><rect x="69" y="600" width="11" height="9" fill="rgba(0,0,0,0.2)"/><rect x="69" y="600" width="2" height="112" fill="rgba(255,255,255,0.25)"/>
-      <!-- ROW 6 (bottom at y=854) -->
-      <rect x="10" y="748" width="10" height="106" fill="#c07848"/><rect x="10" y="748" width="10" height="9" fill="rgba(0,0,0,0.2)"/><rect x="10" y="748" width="2" height="106" fill="rgba(255,255,255,0.25)"/>
-      <rect x="21" y="736" width="14" height="118" fill="#80deea"/><rect x="21" y="736" width="14" height="9" fill="rgba(0,0,0,0.2)"/><rect x="21" y="736" width="2" height="118" fill="rgba(255,255,255,0.25)"/>
-      <rect x="36" y="752" width="9"  height="102" fill="#ffb347"/><rect x="36" y="752" width="9"  height="9" fill="rgba(0,0,0,0.2)"/><rect x="36" y="752" width="2" height="102" fill="rgba(255,255,255,0.25)"/>
-      <rect x="46" y="740" width="12" height="114" fill="#ce93d8"/><rect x="46" y="740" width="12" height="9" fill="rgba(0,0,0,0.2)"/><rect x="46" y="740" width="2" height="114" fill="rgba(255,255,255,0.25)"/>
-      <rect x="59" y="746" width="11" height="108" fill="#ff9eb5"/><rect x="59" y="746" width="11" height="9" fill="rgba(0,0,0,0.2)"/><rect x="59" y="746" width="2" height="108" fill="rgba(255,255,255,0.25)"/>
-      <rect x="71" y="738" width="10" height="116" fill="#a5d6a7"/><rect x="71" y="738" width="10" height="9" fill="rgba(0,0,0,0.2)"/><rect x="71" y="738" width="2" height="116" fill="rgba(255,255,255,0.25)"/>
-    </svg>
-    <!-- Shelf 2: My Papers → research.html -->
-    <div class="shelf-zone" style="top:17.32%;height:16.4%;" onclick="window.location.href='research.html'"></div>
-    <!-- Shelf 3: Currently Reading → popup -->
-    <div class="shelf-zone" style="top:33.72%;height:16.4%;" onclick="openBookshelfPopup('reading')"></div>
-    <!-- Shelf 4: Interesting Papers → popup -->
-    <div class="shelf-zone" style="top:50.12%;height:16.4%;" onclick="openBookshelfPopup('interesting')"></div>
-  </div>
-
-  <!-- BOOKSHELF WALL SIGNS -->
-  <div class="shelf-sign" style="top:25.5%;" onclick="window.location.href='research.html'">
-    <div class="sign-row">
-      <div class="sign-arrow">←</div>
-      <div class="sign-card">
-        <div class="sign-pin" style="background:#3a9a5a;"></div>
-        MY PAPERS
-      </div>
-    </div>
-  </div>
-  <div class="shelf-sign" style="top:41.9%;" onclick="openBookshelfPopup('reading')">
-    <div class="sign-row">
-      <div class="sign-arrow">←</div>
-      <div class="sign-card">
-        <div class="sign-pin" style="background:#ff6b9d;"></div>
-        CURRENTLY READING
-      </div>
-    </div>
-  </div>
-  <div class="shelf-sign" style="top:58.3%;" onclick="openBookshelfPopup('interesting')">
-    <div class="sign-row">
-      <div class="sign-arrow">←</div>
-      <div class="sign-card">
-        <div class="sign-pin" style="background:#c084fc;"></div>
-        INTERESTING PAPERS
+    <div class="bio-text">
+      <h1>Emma Gueorguieva</h1>
+      <div class="bio-position">4th-Year Ph.D. Student · Social &amp; Personality Psychology · UT Austin</div>
+      <p>
+        I study how language reflects psychological processes and behavior, and how we can ethically develop emotionally intelligent AI systems.
+      </p>
+      <p>
+        I'm affiliated with the <a href="https://cascoglab.psy.utexas.edu/index.html" target="_blank" rel="noopener">Computational Affective &amp; Social Cognition Lab</a>, the <a href="https://www.nlp.utexas.edu/" target="_blank" rel="noopener">UT NLP Group</a>, and the <a href="https://moralconsortium.psu.edu/members/emma-gueorguieva/" target="_blank" rel="noopener">Consortium on Moral Decision-Making</a>.
+      </p>
+      <div class="bio-links">
+        <a href="mailto:emmagueorguieva@utexas.edu">Email</a>
+        <a href="https://www.linkedin.com/in/emmagueorguieva/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://scholar.google.com/citations?user=0a9mGGUAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>
+        <a href="https://orcid.org/0009-0003-7621-622X" target="_blank" rel="noopener">ORCID</a>
+        <a href="https://github.com/egueorguieva" target="_blank" rel="noopener">GitHub</a>
+        <a href="cv.pdf" download>CV (PDF)</a>
       </div>
     </div>
   </div>
 
-  <!-- CORKBOARD -->
-  <div class="room-corkboard">
-    <div class="cork-label">NEWS &amp; UPDATES</div>
-    <div class="cork-frame">
-      <div class="cork-surface">
-        <!-- corner pins -->
-        <div class="pin" style="top:8px;left:7px;--pc:#c084fc"></div>
-        <div class="pin" style="top:8px;right:7px;--pc:#ffb347"></div>
-        <div class="pin" style="bottom:5px;left:7px;--pc:#c084fc"></div>
-        <div class="pin" style="bottom:5px;right:7px;--pc:#7ecac0"></div>
+  <!-- RESEARCH AREAS -->
+  <section>
+    <h2>Research Areas</h2>
+    <div class="research-areas">
+      <span class="research-tag">Computational Social Science</span>
+      <span class="research-tag">Natural Language Processing</span>
+      <span class="research-tag">Empathy &amp; Emotion</span>
+      <span class="research-tag">Human-AI Interaction</span>
+      <span class="research-tag">Ethics &amp; Responsible AI</span>
+    </div>
+  </section>
 
-        <!-- NEWEST: full-width -->
-        <!-- <div class="sticky sticky-wide" style="background:#ffd6e7;top:20px;transform:rotate(-0.5deg);">
-          <span class="sticky-date">🎉 AUGUST 2026</span> Attending the <a href="https://sicss.io/2026/stanford" target="_blank">Summer Institute for Computational Social Science at Stanford University!</a>
-        </div> -->
+  <!-- EDUCATION -->
+  <section>
+    <h2>Education</h2>
 
-        <!-- Row 1: half-width pair -->
-        <div class="sticky sticky-half" style="background:#d4f0f0;top:163px;left:8px;transform:rotate(1.2deg);">
-          <span class="sticky-date">🎉 JUNE 2026</span> Gave a talk at the <a href="https://moralconsortium.psu.edu/events/ai-and-social-research-empathic-ai-metascience-and-methodology/" target="_blank">AI &amp; Social Research Conference at Penn State!</a>
-        </div>
-        <div class="sticky sticky-half" style="background:#e8d4f8;top:161px;right:8px;transform:rotate(-1.5deg);">
-          <span class="sticky-date">📰 MAY 2026</span> Featured in <a href="https://marginaliascience.substack.com/p/newsletter-may-2026" target="_blank">Marginalia Science's Newsletter!</a>
-        </div>
+    <div class="cv-entry">
+      <div class="cv-entry-title">Ph.D., Social &amp; Personality Psychology</div>
+      <div class="cv-entry-sub">University of Texas at Austin</div>
+      <div class="cv-entry-year">Expected May 2028</div>
+    </div>
+    <div class="cv-entry">
+      <div class="cv-entry-title">M.A., Psychology</div>
+      <div class="cv-entry-sub">University of Texas at Austin · GPA: 4.0</div>
+      <div class="cv-entry-year">May 2025</div>
+    </div>
+    <div class="cv-entry">
+      <div class="cv-entry-title">B.A. (Highest Honors), Psychology</div>
+      <div class="cv-entry-sub">University of Texas at Austin · Dean's Distinguished Graduate · GPA: 4.0</div>
+      <div class="cv-entry-year">May 2023</div>
+    </div>
+  </section>
 
-        <!-- Row 2: half-width pair -->
-        <div class="sticky sticky-half" style="background:#d4f0f0;top:327px;left:8px;transform:rotate(-1deg);">
-          <span class="sticky-date">🎉 MARCH 2026</span> Exhibited research at the SXSW EDU Expo!
-        </div>
-        <div class="sticky sticky-half" style="background:#fff3cc;top:325px;right:8px;transform:rotate(2deg);">
-          <span class="sticky-date">🎉 MAY 2025</span> Began summer internship in Human-Centered AI @ Toyota Research Institute!
-        </div>
+  <!-- EXPERIENCE -->
+  <section>
+    <h2>Experience</h2>
 
-        <!-- Row 3: half-width pair -->
-        <div class="sticky sticky-half" style="background:#fff3cc;top:491px;left:8px;transform:rotate(-0.5deg);">
-          <span class="sticky-date">🎓 MAY 2025</span> Earned my Master of Arts in Psychology!
-        </div>
-        <div class="sticky sticky-half" style="background:#d4f0f0;top:489px;right:8px;transform:rotate(1.5deg);">
-          <span class="sticky-date">🎉 MARCH 2025</span> Invited Speaker at SXSW Panel <a href=https://www.crispin.com/read/what-makes-a-social-brand target="_blank">"Speaking the Same Language: What Makes a Social Brand?"!</a>
-        </div>
+    <div class="cv-entry">
+      <div class="cv-entry-title">Research Scientist Intern · Human-Centered AI</div>
+      <div class="cv-entry-sub">Toyota Research Institute · Los Altos, CA</div>
+      <div class="cv-entry-year">May 2025 – Aug 2025</div>
+    </div>
+    <div class="cv-entry">
+      <div class="cv-entry-title">Research Scientist Intern</div>
+      <div class="cv-entry-sub">Receptiviti, Inc. · Toronto, ON</div>
+      <div class="cv-entry-year">May 2022 – Aug 2022</div>
+    </div>
+  </section>
+
+  <!-- PUBLICATIONS -->
+  <section>
+    <h2>Publications</h2>
+
+    <div class="paper">
+      <div class="paper-title">AI generates well-liked but templatic empathic responses</div>
+      <div class="paper-authors"><strong>Emma S. Gueorguieva</strong>, Hongli Zhan, Jina Suh, Javier Hernandez, Tatiana Lau, Junyi Jessy Li, Desmond C. Ong</div>
+      <div class="paper-venue">arXiv preprint, 2026</div>
+      <div class="paper-links">
+        <a href="https://arxiv.org/pdf/2604.08479" target="_blank">[Paper]</a>
       </div>
     </div>
-  </div>
 
-  <!-- FILING CABINET -->
-  <div class="filing-cabinet" onclick="showArchive()">
-    <div class="cabinet-body">
-      <div class="cabinet-drawer">
-        <div class="cabinet-handle"></div>
-        <div class="cabinet-label">ARCHIVED NEWS</div>
-      </div>
-      <div class="cabinet-footer"></div>
-    </div>
-  </div>
-
-  <!-- SIDE TABLE + LAMP + MUG -->
-  <div class="side-table">
-    <div class="side-table-top"></div>
-    <div class="side-table-legs">
-      <div class="side-table-leg"></div>
-      <div class="side-table-leg"></div>
-    </div>
-  </div>
-
-  <div class="table-lamp">
-    <div class="lamp-shade"></div>
-    <div class="lamp-cone"></div>
-    <div class="lamp-neck"></div>
-    <div class="lamp-base"></div>
-  </div>
-
-  <div class="table-mug">
-    <div class="mug-steam">
-      <div class="steam-line"></div>
-      <div class="steam-line"></div>
-      <div class="steam-line"></div>
-    </div>
-    <div class="mug-body">
-      <div class="mug-handle"></div>
-    </div>
-  </div>
-
-<!-- Mug speech bubble -->
-  <div class="mug-bubble" id="mug-bubble">
-    <div class="mug-bubble-stat" id="mug-coffee-count">☕ Coffee Count: 745</div>
-    <div class="mug-bubble-hr"></div>
-    <div class="mug-bubble-label">Favorite shops:</div>
-    <div class="mug-bubble-list">
-      <div>• Epoch Coffee</div>
-      <div>• Jo's Coffee</div>
-      <div>• Merit Coffee</div>
-      <div>• Desnudo Coffee</div>
-    </div>
-    <div class="mug-bubble-hr"></div>
-    <div>My usual:<br>Iced Vanilla Latte</div>
-  </div>
-
-  <div class="room-rug"></div>
-  <div class="room-floor"></div>
-
-</div><!-- end .room -->
-
-<!-- Currently Reading modal -->
-<div class="archive-overlay" id="reading-overlay">
-  <div class="archive-modal">
-    <div class="archive-header" style="background:#4a9a98;border-bottom-color:#2a7a78;">
-      <span>✦ CURRENTLY READING</span>
-      <button class="archive-close" id="reading-close">✕</button>
-    </div>
-    <div class="archive-list">
-      <div class="archive-item" style="background:#d4f0f0;">
-        <span class="archive-date">Matt Salganik</span>
-        <div class="archive-text">Bit by Bit: Social Research in the Digital Age</div>
-      </div>
-      <div class="archive-item" style="background:#d4f0f0;">
-        <span class="archive-date">Sarah J. Maas</span>
-        <div class="archive-text">Queen of Shadows</div>
+    <div class="paper">
+      <div class="paper-title">Discourse Diversity in Multi-Turn Empathic Dialogue</div>
+      <div class="paper-authors">Hongli Zhan, <strong>Emma S. Gueorguieva</strong>, Javier Hernandez, Jina Suh, Desmond C. Ong, Junyi Jessy Li</div>
+      <div class="paper-venue">arXiv preprint, 2026</div>
+      <div class="paper-links">
+        <a href="https://arxiv.org/pdf/2604.11742" target="_blank">[Paper]</a>
+        <a href="https://github.com/honglizhan/mint-empathy" target="_blank">[Code]</a>
       </div>
     </div>
-  </div>
+
+    <div class="paper">
+      <div class="paper-title">What can I say to help you? Language associated with successful extrinsic emotion regulation.</div>
+      <div class="paper-authors">Shaina Munin, Olivia Jurkiewicz, <strong>Emma S. Gueorguieva</strong>, Christopher Oveis, Desmond C. Ong</div>
+      <div class="paper-venue">Emotion, 2025</div>
+      <div class="paper-links">
+        <a href="https://psycnet.apa.org/record/2026-99578-001" target="_blank">[Paper]</a>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="paper-title">The Language of an Empathy-Inducing Narrative</div>
+      <div class="paper-authors"><strong>Emma S. Gueorguieva</strong>, Tatiana Lau, Eliana Hadjiandreou, Desmond C. Ong</div>
+      <div class="paper-venue">CogSci 2024 · 46th Annual Meeting of the Cognitive Science Society</div>
+      <div class="paper-links">
+        <a href="https://escholarship.org/uc/item/7806b93h" target="_blank">[Paper]</a>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="paper-title">Words left behind: Tracking emotional changes in experimental and naturalistic texts across waves of the COVID-19 pandemic</div>
+      <div class="paper-authors"><strong>Emma S. Gueorguieva</strong>, Kiki Adams, Molly Ireland</div>
+      <div class="paper-venue">OSF preprint, 2022</div>
+      <div class="paper-links">
+        <a href="https://osf.io/preprints/psyarxiv/35p48_v1" target="_blank">[Paper]</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWS -->
+  <section>
+    <h2>News</h2>
+
+    <div class="news-item">
+      <span class="news-date">Aug 2026</span>
+      <span>Attending the <a href="https://sicss.io/2026/stanford" target="_blank" rel="noopener">Summer Institute for Computational Social Science at Stanford University</a>.</span>
+    </div>
+    <div class="news-item">
+      <span class="news-date">Jun 2026</span>
+      <span>Gave a talk at the <a href="https://moralconsortium.psu.edu/events/ai-and-social-research-empathic-ai-metascience-and-methodology/" target="_blank" rel="noopener">AI &amp; Social Research Conference at Penn State</a>.</span>
+    </div>
+    <div class="news-item">
+      <span class="news-date">May 2026</span>
+      <span>Featured in <a href="https://marginaliascience.substack.com/p/newsletter-may-2026" target="_blank" rel="noopener">Marginalia Science's Newsletter</a>.</span>
+    </div>
+    <div class="news-item">
+      <span class="news-date">Mar 2026</span>
+      <span>Exhibited research at the SXSW EDU Expo.</span>
+    </div>
+    <div class="news-item">
+      <span class="news-date">May 2025</span>
+      <span>Began summer internship in Human-Centered AI @ Toyota Research Institute.</span>
+    </div>
+    <div class="news-item">
+      <span class="news-date">May 2025</span>
+      <span>Earned my Master of Arts in Psychology.</span>
+    </div>
+    <div class="news-item">
+      <span class="news-date">Mar 2025</span>
+      <span>Invited Speaker at SXSW Panel <a href="https://www.crispin.com/read/what-makes-a-social-brand" target="_blank" rel="noopener">"Speaking the Same Language: What Makes a Social Brand?"</a></span>
+    </div>
+    <div class="news-item">
+      <span class="news-date">Oct 2025</span>
+      <span>Presented a poster at the Princeton Summit for Affective Science in Princeton, NJ.</span>
+    </div>
+    <div class="news-item">
+      <span class="news-date">Mar 2025</span>
+      <span>Gave a symposium talk at the Society for Affective Science in Portland, OR.</span>
+    </div>
+    <div class="news-item">
+      <span class="news-date">Jul 2024</span>
+      <span>Presented a poster at the Cognitive Science Society Conference in Rotterdam, NL.</span>
+    </div>
+    <div class="news-item">
+      <span class="news-date">Apr 2024</span>
+      <span>Presented a poster at the Multi-University Workshop at Toyota Research Institute in Los Altos, CA.</span>
+    </div>
+    <div class="news-item">
+      <span class="news-date">Jul 2023</span>
+      <span>Began my Ph.D. at UT Austin, advised by Dr. Desmond Ong.</span>
+    </div>
+    <div class="news-item">
+      <span class="news-date">May 2023</span>
+      <span>Earned my Bachelor of Arts in Psychology with Highest Honors.</span>
+    </div>
+    <div class="news-item">
+      <span class="news-date">Apr 2023</span>
+      <span>1 of 6 undergraduates to receive the UT Co-Op George H. Mitchell Award for Undergraduate Excellence.</span>
+    </div>
+    <div class="news-item">
+      <span class="news-date">Apr 2023</span>
+      <span>1 of 15 seniors to receive the <a href="https://utexas.app.box.com/s/n253ohto9z8gtvcb1zotmsjin616m3ia" target="_blank" rel="noopener">Dean's Distinguished Graduate Award</a>.</span>
+    </div>
+    <div class="news-item">
+      <span class="news-date">Apr 2023</span>
+      <span>Awarded a Florence V. Graduate Scholarship ($25,000).</span>
+    </div>
+  </section>
+
 </div>
-
-<!-- Interesting Papers modal -->
-<div class="archive-overlay" id="interesting-overlay">
-  <div class="archive-modal">
-    <div class="archive-header" style="background:#8040c0;border-bottom-color:#6020a0;">
-      <span>✦ INTERESTING PAPERS</span>
-      <button class="archive-close" id="interesting-close">✕</button>
-    </div>
-    <div class="archive-list">
-      <div class="archive-item" style="background:#ead8fc;">
-        <span class="archive-date">Bender et al., 2021</span>
-        <div class="archive-text"><a href="https://dl.acm.org/doi/abs/10.1145/3442188.3445922" target="_blank" rel="noopener">On the Dangers of Stochastic Parrots: Can Language Models Be Too Big?</a></div>
-      </div>
-      <div class="archive-item" style="background:#ead8fc;">
-        <span class="archive-date">Yin &amp; Xiao, 2026</span>
-        <div class="archive-text"><a href="https://arxiv.org/abs/2601.13343" target="_blank" rel="noopener">The Words That Can't Be Shared: Exploring the Design of Unsent Messages</a></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Archive modal -->
-<div class="archive-overlay" id="archive-overlay">
-  <div class="archive-modal">
-    <div class="archive-header">
-      <span>🗄 ARCHIVED NEWS</span>
-      <button class="archive-close" id="archive-close">✕</button>
-    </div>
-    <div class="archive-list">
-      <div class="archive-item" style="background:#d4f0f0;">
-        <span class="archive-date">🎉 OCTOBER 2025</span>
-        <div class="archive-text">Presented a poster at the Princeton Summit for Affective Science in Princeton, NJ!</div>
-      </div>
-      <div class="archive-item" style="background:#d4f0f0;">
-        <span class="archive-date">🎉 MARCH 2025</span>
-        <div class="archive-text">Gave a symposium talk at the Society for Affective Science in Portland, OR!</div>
-      </div>
-      <div class="archive-item" style="background:#d4f0f0;">
-        <span class="archive-date">🎉 JULY 2024</span>
-        <div class="archive-text">Presented a poster at the Cognitive Science Society Conference in Rotterdam, NL!</div>
-      </div>
-      <div class="archive-item" style="background:#d4f0f0;">
-        <span class="archive-date">🎉 APRIL 2024</span>
-        <div class="archive-text">Presented a poster at the Multi-University Workshop at Toyota Research Institute in Los Altos, CA!</div>
-      </div>
-      <div class="archive-item" style="background:#ffd6e7;">
-        <span class="archive-date">🎓 JULY 2023</span>
-        <div class="archive-text">Began my Ph.D. at UT Austin, advised by Dr. Desmond Ong!</div>
-      </div>
-      <div class="archive-item" style="background:#fff3cc;">
-        <span class="archive-date">🎓 MAY 2023</span>
-        <div class="archive-text">Earned my Bachelor of Arts in Psychology with Highest Honors!</div>
-      </div>
-      <div class="archive-item" style="background:#fff3cc;">
-        <span class="archive-date">🏆 APRIL 2023</span>
-        <div class="archive-text">1 of 6 undergraduates to receive the UT Co-Op George H. Mitchell Award for Undergraduate Excellence!</div>
-      </div>
-      <div class="archive-item" style="background:#fff3cc;">
-        <span class="archive-date">🏆 APRIL 2023</span>
-        <div class="archive-text">1 of 15 seniors to receive the <a href="https://utexas.app.box.com/s/n253ohto9z8gtvcb1zotmsjin616m3ia">Dean's Distinguished Graduate Award!</a></div>
-      </div>
-      <div class="archive-item" style="background:#fff3cc;">
-        <span class="archive-date">🏆 APRIL 2023</span>
-        <div class="archive-text">Awarded a Florence V. Graduate Scholarship! ($25,000)</div>
-      </div>
-
-    </div>
-  </div>
-</div>
-
-<script src="js/shared.js"></script>
-<script>
-  // Archive modal
-  (function() {
-    const overlay = document.getElementById('archive-overlay');
-    document.getElementById('archive-close').addEventListener('click', () => overlay.classList.remove('open'));
-    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
-  })();
-  function showArchive() { document.getElementById('archive-overlay').classList.add('open'); }
-
-  // Bookshelf shelf popups
-  (function() {
-    ['reading', 'interesting'].forEach(key => {
-      const overlay = document.getElementById(key + '-overlay');
-      const btn     = document.getElementById(key + '-close');
-      if (btn)     btn.addEventListener('click', () => overlay.classList.remove('open'));
-      if (overlay) overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
-    });
-  })();
-  function openBookshelfPopup(key) {
-    document.getElementById(key + '-overlay').classList.add('open');
-  }
-
-  // Link shelf zone + sign hover together
-  (function() {
-    const zones = document.querySelectorAll('.shelf-zone');
-    const signs = document.querySelectorAll('.shelf-sign');
-    zones.forEach((zone, i) => {
-      const sign = signs[i];
-      if (!sign) return;
-      zone.addEventListener('mouseenter', () => sign.classList.add('shelf-active'));
-      zone.addEventListener('mouseleave', () => sign.classList.remove('shelf-active'));
-      sign.addEventListener('mouseenter', () => zone.classList.add('shelf-active'));
-      sign.addEventListener('mouseleave', () => zone.classList.remove('shelf-active'));
-    });
-  })();
-
-  // Match shelf sign widths to the widest card
-  (function() {
-    const cards = document.querySelectorAll('.shelf-sign .sign-card');
-    if (!cards.length) return;
-    const maxW = Math.max(...Array.from(cards).map(c => c.offsetWidth));
-    cards.forEach(c => c.style.minWidth = maxW + 'px');
-  })();
-
-  // Mug bubble
-  (function() {
-    const mug    = document.querySelector('.table-mug');
-    const bubble = document.getElementById('mug-bubble');
-    if (!mug || !bubble) return;
-    mug.addEventListener('click', e => { e.stopPropagation(); bubble.classList.toggle('open'); });
-    document.addEventListener('click', () => bubble.classList.remove('open'));
-
-    // Increment coffee count by 1 per day from base
-    const baseDate  = new Date('2026-06-28');
-    const baseCount = 745;
-    const daysDiff  = Math.floor((new Date() - baseDate) / 86400000);
-    const countEl   = document.getElementById('mug-coffee-count');
-    if (countEl) countEl.textContent = '☕ Coffee Count: ' + (baseCount + daysDiff);
-  })();
-
-  // Calendar
-  (function() {
-    const today = new Date();
-    const month = today.getMonth();
-    const year  = today.getFullYear();
-    const day   = today.getDate();
-    const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-    document.getElementById('cal-header').textContent = MONTHS[month] + ' ' + year;
-    const grid = document.getElementById('cal-grid');
-    ['S','M','T','W','T','F','S'].forEach(d => {
-      const el = document.createElement('div');
-      el.className = 'cal-day hd';
-      el.textContent = d;
-      grid.appendChild(el);
-    });
-    const firstDay    = new Date(year, month, 1).getDay();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    for (let i = 0; i < firstDay; i++) {
-      const el = document.createElement('div');
-      el.className = 'cal-day';
-      grid.appendChild(el);
-    }
-    for (let d = 1; d <= daysInMonth; d++) {
-      const el = document.createElement('div');
-      el.className = 'cal-day' + (d === day ? ' today' : '');
-      el.textContent = d;
-      grid.appendChild(el);
-    }
-  })();
-
-  // Responsive room scaling (only shrinks on small screens, never enlarges)
-  (function() {
-    const DESIGN_W = 1400;
-    const room = document.getElementById('room');
-    if (!room) return;
-    function scaleRoom() {
-      const s = Math.min(1, window.innerWidth / DESIGN_W);
-      if (s >= 1) {
-        room.style.width = '';
-        room.style.height = '';
-        room.style.transform = '';
-      } else {
-        room.style.width           = DESIGN_W + 'px';
-        room.style.height          = Math.round(window.innerHeight / s) + 'px';
-        room.style.transformOrigin = 'top left';
-        room.style.transform       = `scale(${s})`;
-      }
-    }
-    scaleRoom();
-    window.addEventListener('resize', scaleRoom);
-  })();
-
-  // Night mode toggle + lamp logic
-  (function() {
-    const lightsEl = document.getElementById('room-lights-inner');
-    const room     = document.getElementById('room');
-    const lamp     = document.querySelector('.table-lamp');
-    if (!lightsEl || !room || !lamp) return;
-
-    // Lights click → toggle night mode
-    // entering night: turn lamp on; leaving night: turn lamp off
-    lightsEl.addEventListener('click', () => {
-      const goingNight = !room.classList.contains('night-mode');
-      room.classList.toggle('night-mode');
-      if (goingNight) {
-        lamp.classList.add('lamp-on');
-      } else {
-        lamp.classList.remove('lamp-on');
-      }
-    });
-
-    // Lampshade click only → independent toggle (any mode)
-    const shade = lamp.querySelector('.lamp-shade');
-    if (shade) shade.addEventListener('click', e => { e.stopPropagation(); lamp.classList.toggle('lamp-on'); });
-  })();
-
-  // Room fairy lights
-  (function() {
-    const bar = document.getElementById('room-lights-inner');
-    if (!bar) return;
-    const H = 46;
-    const COLORS = ['#d8b0ff','#c084fc','#ffb347','#9040d0','#7ecac0','#ffe066'];
-    const wireY = i => (i % 2 === 0 ? 8 : 18);
-    function drawLights() {
-      const W = bar.offsetWidth || 1250;
-      const count = Math.max(8, Math.floor(W / 42));
-      const step = W / (count - 1);
-      let pts = '';
-      for (let i = 0; i < count; i++) pts += `${(i * step).toFixed(1)},${wireY(i)} `;
-      let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
-      svg += `<polyline points="${pts}" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/>`;
-      for (let i = 0; i < count; i++) {
-        const x = (i * step).toFixed(1);
-        const y = wireY(i);
-        const col = COLORS[i % COLORS.length];
-        svg += `<rect x="${x-4}" y="${y+2}" width="8" height="14" rx="3" fill="${col}" opacity="0.9"/>`;
-        svg += `<ellipse cx="${x}" cy="${y+16}" rx="9" ry="6" fill="${col}" opacity="0.22"/>`;
-      }
-      svg += '</svg>';
-      bar.innerHTML = svg;
-    }
-    drawLights();
-    window.addEventListener('resize', drawLights);
-  })();
-</script>
 </body>
 </html>
